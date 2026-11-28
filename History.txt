@@ -73,11 +73,30 @@ To help test to create levels, I had it creating a testing version that will
 tell me the distance played for a level. I will based levels on times I play.
 
 
+Version 01.07 	29 minutes dev	3 minutes CPU	3 minutes test		2 hours 55
+
+Now that I have the concept of levels implemented, I created the first three
+levels. This was done purely by manually editing the LEVELS constant.
+The main coding change was to implement the idea of levels. If the player
+arrives in time, they are notified, and pressing Enter takes them to the
+next level. If they didn't make it in time, it's game over, and starting
+again takes them back to Level 1. I expect this to be some code, but was 
+more than I expected: 40 lines of code, in 9 different sections.
+There was a defect in implementing this. When the finish line is visible on 
+the horizon, 6 units in distance away (pretty far) the player is considered 
+to cross the finish line. Not what I wanted or expected. I adjust it to 
+consider crossing 0.35 units away, essentially when the player does reach the line.
+
+
 
 TODO initial level thought - you win after 6 levers completed. But it keeps
 	player forever
 TODO ideas for more configurable level setttings. Degree to which the road
 	turns. Duration before the first turn (this is currenty hard-coded)
+TODO change the layout of the text when the level is passed. The level 
+	complete text touches the time and speed. Add a gap there.
+TODO ideas for more configurable level settings. Degree to which the road
+	turns. Duration before the first turn (this is currently hard-coded)
 TODO the graphics on the lanes are nice. They end a little early, as the
 	lane goes to a point.
 TODO maybe the turns should be a bit more responsive? It can be a bit too

@@ -28,16 +28,21 @@ const KD = 0.05;        // world-distance units per (speed unit * second)
 const PD = 40 / 110;    // player's distance from camera (row 110)
 // Level settings. Each level is one entry in LEVELS; levelIndex says which one is active.
 const LEVELS = [
-  { time: 60, distance: 1000,           // seconds allowed, distance to cover
-    spawnMin: 0.5, spawnMax: 1.6,       // wait between car spawn attempts (seconds)
-    bendMin: 30, bendMax: 60,           // bend length range (distance units)
-    straightMin: 25, straightMax: 55,   // straight length range (distance units)
-    carSpeedMin: 45, carSpeedMax: 125 },  // other cars' speed range
-  { time: 60, distance: 1000,
+  { time: 60, distance: 240,            // seconds allowed, distance to cover
+    spawnMin: 1.0, spawnMax: 2.0,       // wait between car spawn attempts (seconds)
+    bendMin: 20, bendMax: 40,           // bend length range (distance units)
+    straightMin: 40, straightMax: 60,   // straight length range (distance units)
+    carSpeedMin: 60, carSpeedMax: 120 },// other cars' speed range
+  { time: 60, distance: 310,
     spawnMin: 0.5, spawnMax: 1.6,
     bendMin: 30, bendMax: 60,
     straightMin: 25, straightMax: 55,
-    carSpeedMin: 45, carSpeedMax: 125 }
+    carSpeedMin: 45, carSpeedMax: 125 },
+  { time: 90, distance: 590,
+    spawnMin: 0.4, spawnMax: 1.4,
+    bendMin: 30, bendMax: 50,
+    straightMin: 20, straightMax: 40,
+    carSpeedMin: 50, carSpeedMax: 110 }
 ];
 let levelIndex = 0;                 // which level is being played (0 = first)
 let level = LEVELS[levelIndex];     // settings of the current level
@@ -47,6 +52,7 @@ const CAR_W = 0.4;      // car width in half-road units; lane is 0.667, so 0.4 /
 const PLAYER_W = CAR_W * ROAD_HW * 110 / 120;  // player car width in px (row 110) = 44
 const START_ROW = 4;    // first visible road row below the horizon; cars first appear here
 const START_D = 40 / START_ROW;    // distance at that row (10 for row 4)
+const FINISH_LINE = 0.34;            
 
 // Integer scaling to fill the window
 function fit() {
@@ -62,6 +68,7 @@ const G = {
   M:'1001/1111/1111/1001/1001',N:'1001/1101/1011/1001/1001',O:'0110/1001/1001/1001/0110',
   P:'1110/1001/1110/1000/1000',R:'1110/1001/1110/1010/1001',S:'0111/1000/0110/0001/1110',
   T:'1111/0100/0100/0100/0100',U:'1001/1001/1001/1001/0110',
+  L:'1000/1000/1000/1000/1111',V:'1001/1001/1001/0110/0110',
   0:'0110/1001/1001/1001/0110',1:'0010/0110/0010/0010/0111',2:'0110/1001/0010/0100/1111',
   3:'1110/0001/0110/0001/1110',4:'1001/1001/1111/0001/0001',5:'1111/1000/1110/0001/1110',
   6:'0110/1000/1110/1001/0110',7:'1111/0001/0010/0100/0100',8:'0110/1001/0110/1001/0110',
@@ -149,6 +156,7 @@ let state = 'title', speed = 0, px = 0, pos = 0, curve = 0,
     skyOff = 0, time = level.time, cars = [], spawnT = 1, crashT = 0, invuln = 0;
 const keys = {};
 let endPos = 0;                     // pos at the moment the time ran out
+let carD = PD, lineD = 0, crossed = false;  // finish run: car's distance from the frozen camera, finish line's distance, line crossed?
 const CAR_COLS = ['P', 'Y', 'l', 'W', 'G', 'O'], TRUCK_COLS = ['M', 'S', 'l'];
 
 // Track: road bends are defined by distance traveled (pos), not by time.
@@ -168,6 +176,11 @@ function start() {
 
 function update(dt) {
   if (state === 'title') return;
+  if (state === 'finish') {                 // world is frozen; only the car moves
+    carD += speed * KD * dt;
+    if (carD >= lineD) crossed = true;
+    return;
+  }
   const play = state === 'play', active = play && crashT <= 0;
 
   if (play) { time -= dt; if (time <= 0) { time = 0; endPos = pos; state = 'over'; } }
@@ -185,6 +198,11 @@ function update(dt) {
   px -= curve * (speed / MAX) * (speed / MAX) * 0.9 * dt;                      // curve pushes player outward
   px = Math.max(-1.7, Math.min(1.7, px));
   pos += speed * KD * dt;
+  if (play && pos >= level.distance) {      // reached the Distance: freeze the world, car drives on
+    state = 'finish'; carD = PD; crossed = false; cars = [];
+    lineD = level.distance + FINISH_LINE - pos;
+    return;
+  }
 
   while (pos >= seg.start + seg.len) seg = newSeg(seg.start + seg.len, seg.bend);
   const t = Math.min(1, (pos - seg.start) / EASE);
@@ -232,7 +250,14 @@ function drawCar(c) {
   sprite(c.truck ? TRUCK : CAR, x, HZ + r, CAR_W * hw, c.truck ? 2.3 : 1, { C: c.col, M: c.col });
 }
 
+function drawFinishCar() {
+  if (carD > START_D) return;               // out of sight down the road
+  const r = 40 / carD, s = r / 120, hw = ROAD_HW * s;
+  sprite(CAR, 160 + curve * 90 * (1 - s) * (1 - s), HZ + r, CAR_W * hw, 1, {});
+}
+
 function drawPlayer() {
+  if (state === 'finish') { drawFinishCar(); return; }
   if (crashT > 0) {
     if (crashT > 1.1) sprite(CAR, 160, 190, PLAYER_W, 1, {});
     const fx = 'YORWr';
@@ -269,6 +294,22 @@ function render() {
     }
   }
 
+  // Finish line: a two-row checkered strip across the road
+  const fd = state === 'finish' ? lineD : level.distance + FINISH_LINE - pos;
+  if (fd > FINISH_LINE && fd <= START_D && !(state === 'finish' && crossed)) {
+    const rNear = Math.min(ROWS, Math.round(40 / fd)), rFar = Math.min(rNear, Math.round(40 / (fd * 1.1)));
+    for (let r = rFar; r <= rNear; r++) {
+      const s = r / 120, hw = ROAD_HW * s, cx = 160 + curve * 90 * (1 - s) * (1 - s) - px * hw;
+      const lower = (r - rFar) * 2 >= (rNear - rFar + 1) ? 1 : 0;
+      ctx.fillStyle = COL.W;
+      for (let i = 0; i < 12; i++) {
+        if (((i + lower) & 1) !== 0) continue;
+        const x0 = Math.round(cx - hw + i * hw / 6), x1 = Math.round(cx - hw + (i + 1) * hw / 6);
+        if (x1 > x0) ctx.fillRect(x0, HZ + r, x1 - x0, 1);
+      }
+    }
+  }
+
   const sorted = cars.slice().sort((a, b) => b.d - a.d);
   let playerDrawn = false;
   for (const c of sorted) {
@@ -285,6 +326,10 @@ function render() {
     const sp = 'SPEED ' + Math.round(speed);
     text(sp, W - 6 - tw(sp, 2), 4, 'L', 2);
     if (crashT > 0) ctext('CRASH', 20, 'Y', 2);
+    if (state === 'finish' && crossed) {
+      ctext('LEVEL ' + (levelIndex + 1) + ' COMPLETE', 14, 'Y', 3);
+      if (Math.floor(performance.now() / 500) & 1) ctext('PRESS ENTER', 110, 'Y', 2);
+    }
     if (state === 'over') {
       ctext('TIME UP', 14, 'Y', 4);
       if (SHOW_POS) ctext('DIST ' + Math.round(endPos), 92, 'Y', 2);
@@ -296,7 +341,10 @@ function render() {
 addEventListener('keydown', e => {
   if (e.key.startsWith('Arrow')) e.preventDefault();
   keys[e.key] = true;
-  if (e.key === 'Enter' && (state === 'title' || state === 'over')) start();
+  if (e.key === 'Enter') {
+    if (state === 'title' || state === 'over') { levelIndex = 0; start(); }   // new game, or game over: back to Level 1
+    else if (state === 'finish' && crossed) { levelIndex = (levelIndex + 1) % LEVELS.length; start(); }  // next level; after the last, back to Level 1
+  }
 });
 addEventListener('keyup', e => { keys[e.key] = false; });
 
