@@ -42,7 +42,22 @@ const LEVELS = [
     spawnMin: 0.4, spawnMax: 1.4,
     bendMin: 30, bendMax: 50,
     straightMin: 20, straightMax: 40,
-    carSpeedMin: 50, carSpeedMax: 110 }
+    carSpeedMin: 50, carSpeedMax: 110 },
+  { time: 120, distance: 960,
+    spawnMin: 0.4, spawnMax: 1.2,
+    bendMin: 40, bendMax: 60,
+    straightMin: 30, straightMax: 50,
+    carSpeedMin: 40, carSpeedMax: 100 },
+  { time: 60, distance: 430,
+    spawnMin: 0.5, spawnMax: 1.0,
+    bendMin: 20, bendMax: 40,
+    straightMin: 10, straightMax: 20,
+    carSpeedMin: 30, carSpeedMax: 100 },
+  { time: 150, distance: 1220,
+    spawnMin: 0.4, spawnMax: 1.1,
+    bendMin: 25, bendMax: 50,
+    straightMin: 20, straightMax: 40,
+    carSpeedMin: 30, carSpeedMax: 90 }
 ];
 let levelIndex = 0;                 // which level is being played (0 = first)
 let level = LEVELS[levelIndex];     // settings of the current level
@@ -281,7 +296,7 @@ function render() {
     ctx.fillStyle = COL.L;
     ctx.fillRect(Math.round(cx - hw - mw / 2), y, mw, 1);
     ctx.fillRect(Math.round(cx + hw - mw / 2), y, mw, 1);
-    if (r > 18 && (Math.floor((d + pos) / 0.28) & 1) === 0) {
+    if (r > 12 && (Math.floor((d + pos) / 0.28) & 1) === 0) {
       const lw = Math.max(1, Math.round(hw * 0.02));
       ctx.fillRect(Math.round(cx - hw / 3 - lw / 2), y, lw, 1);
       ctx.fillRect(Math.round(cx + hw / 3 - lw / 2), y, lw, 1);
