@@ -33,35 +33,65 @@ const LEVELS = [
     bendMin: 20, bendMax: 40,           // bend length range (distance units)
     straightMin: 40, straightMax: 60,   // straight length range (distance units)
     carSpeedMin: 60, carSpeedMax: 120 },// other cars' speed range
-  { time: 60, distance: 310,
+  { time: 60, distance: 310,			// Level 2
     spawnMin: 0.5, spawnMax: 1.6,
     bendMin: 30, bendMax: 60,
     straightMin: 25, straightMax: 55,
     carSpeedMin: 45, carSpeedMax: 125 },
-  { time: 90, distance: 590,
+  { time: 90, distance: 590,			// Level 3
     spawnMin: 0.4, spawnMax: 1.4,
     bendMin: 30, bendMax: 50,
     straightMin: 20, straightMax: 40,
     carSpeedMin: 50, carSpeedMax: 110 },
-  { time: 120, distance: 960,
+  { time: 120, distance: 960,			// Level 4
     spawnMin: 0.4, spawnMax: 1.2,
     bendMin: 40, bendMax: 60,
     straightMin: 30, straightMax: 50,
     carSpeedMin: 40, carSpeedMax: 100 },
-  { time: 60, distance: 430,
+  { time: 60, distance: 430,			// Level 5
     spawnMin: 0.5, spawnMax: 1.0,
     bendMin: 20, bendMax: 40,
     straightMin: 10, straightMax: 20,
     carSpeedMin: 30, carSpeedMax: 100 },
-  { time: 150, distance: 1220,
+  { time: 150, distance: 1220,			// Level 6
     spawnMin: 0.4, spawnMax: 1.1,
     bendMin: 25, bendMax: 50,
     straightMin: 20, straightMax: 40,
-    carSpeedMin: 30, carSpeedMax: 90 }
+    carSpeedMin: 30, carSpeedMax: 90 },
+  { time: 90, distance: 810,			// Level 7
+    spawnMin: 0.4, spawnMax: 1.4,
+    bendMin: 30, bendMax: 50,
+    straightMin: 20, straightMax: 40,
+    carSpeedMin: 50, carSpeedMax: 110 },
+  { time: 60, distance: 500,			// Level 8
+    spawnMin: 0.5, spawnMax: 1.0,
+    bendMin: 20, bendMax: 40,
+    straightMin: 10, straightMax: 20,
+    carSpeedMin: 30, carSpeedMax: 100 },
+  { time: 120, distance: 1020,			// Level 9
+    spawnMin: 0.4, spawnMax: 1.1,
+    bendMin: 25, bendMax: 50,
+    straightMin: 20, straightMax: 40,
+    carSpeedMin: 30, carSpeedMax: 90 },
+  { time: 90, distance: 850,			// Level 10
+    spawnMin: 0.4, spawnMax: 1.4,
+    bendMin: 30, bendMax: 50,
+    straightMin: 20, straightMax: 40,
+    carSpeedMin: 50, carSpeedMax: 110 },
+  { time: 60, distance: 530,			// Level 11
+    spawnMin: 0.5, spawnMax: 1.0,
+    bendMin: 20, bendMax: 40,
+    straightMin: 10, straightMax: 20,
+    carSpeedMin: 30, carSpeedMax: 100 },
+  { time: 120, distance: 1060,			// Level 12
+    spawnMin: 0.4, spawnMax: 1.1,
+    bendMin: 25, bendMax: 50,
+    straightMin: 20, straightMax: 40,
+    carSpeedMin: 30, carSpeedMax: 90 },
 ];
 let levelIndex = 0;                 // which level is being played (0 = first)
 let level = LEVELS[levelIndex];     // settings of the current level
-const SHOW_POS = true;              // show distance traveled (pos) on the end-of-level screen
+const SHOW_POS = false;             // show distance traveled (pos) on the end-of-level screen
 const ROAD_HW = 120;    // half road width in px at the bottom row (was 110)
 const CAR_W = 0.4;      // car width in half-road units; lane is 0.667, so 0.4 / 0.667 = 0.6
 const PLAYER_W = CAR_W * ROAD_HW * 110 / 120;  // player car width in px (row 110) = 44

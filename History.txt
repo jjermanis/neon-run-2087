@@ -100,7 +100,18 @@ a better balance of showing lane markers for longer, without it looking
 tiny.
 
 
+Version 01.09	15 minutes dev	0 minutes CPU	0 minutes test		3 hours 25
 
+I created six more levels, up to a total of 12. For sure, that's enough for
+now. To summarize: levels 1-6 are based on my scores, playing with lower 
+speeds and/or some extra time for the player. Levels 7-9 are based on some
+original levels (3, 5, and 6) played at full-speed, where the player
+need to get an average score from my playing. Levels 10-12 are those same
+levels, but they need to match one of my better scores.
+
+
+
+TODO add the MIT license
 TODO ideas for more configurable level settings. Degree to which the road
 	turns. Duration before the first turn (this is currently hard-coded)
 TODO change the layout of the text when the level is passed. The level 
@@ -110,8 +121,6 @@ TODO integrate with the C64 intro - loading the program and the hacker screen
 TODO add a "SID-style audio (engine drone, crash noise, a chiptune title tune)"
 TODO maybe a song based on End Titles, in Soundtrack from Blade Runner
 TODO game needs an icon
-TODO write README
-TODO add the MIT license
 TODO maybe the turns should be a bit more responsive? It can be a bit too
 	difficult to steer away from other cars. There was an earlier
 	adjustment, depending on speed. This should be a bit fast in general,
