@@ -30,7 +30,6 @@ label{display:inline-block;margin-right:16px;cursor:pointer}
 <label><input type="checkbox" id="L_pad" checked> pad</label>
 <label><input type="checkbox" id="L_bass" checked> bass</label>
 <label><input type="checkbox" id="L_lead" checked> lead</label>
-<label><input type="checkbox" id="L_shimmer" checked> shimmer</label>
 </fieldset>
 <fieldset><legend>Controls</legend>
 <div class="row"><span>Tempo (BPM)</span><input type="range" id="bpm" min="40" max="80" step="1" value="54"><span class="v" id="bpmV"></span></div>
@@ -69,7 +68,7 @@ const hz = m => 440 * Math.pow(2, (m - 69) / 12);
 class NeonMusic {
   constructor() {
     this.bpm = 54; this.vol = 0.6; this.reverb = 0.5; this.bright = 1100;
-    this.on = { pad: true, bass: true, lead: true, shimmer: true };
+    this.on = { pad: true, bass: true, lead: true };
     this.ctx = null; this.onStep = null;
   }
   get running() { return !!this.ctx; }
@@ -96,7 +95,7 @@ class NeonMusic {
     this.setDelayTime();
 
     this.L = {};
-    for (const [n, send] of [['pad', 0.5], ['bass', 0.1], ['lead', 0.6], ['shimmer', 1]]) {
+    for (const [n, send] of [['pad', 0.5], ['bass', 0.1], ['lead', 0.6]]) {
       const g = ctx.createGain(); g.gain.value = this.on[n] ? 1 : 0;
       const s = ctx.createGain(); s.gain.value = send;
       g.connect(this.master); g.connect(s); s.connect(this.verb);
@@ -148,7 +147,6 @@ class NeonMusic {
       this.padNotes(ch.pad, t, 8 * spb);
       this.bassNote(ch.root, t, 8 * spb);
     }
-    if (step % 8 === 0) this.shimmerNote(step, t);
     for (const ev of LEAD) if (ev[0] * 2 === step) this.leadNote(ev[2], t, ev[1] * spb);
   }
 
@@ -199,19 +197,6 @@ class NeonMusic {
     }
   }
 
-  shimmerNote(step, t) {
-    const ctx = this.ctx, ch = CHORDS[Math.floor(step / 16)];
-    const m = ch.pad[(step * 7 + 3) % ch.pad.length] + 36;
-    const o = ctx.createOscillator(), g = ctx.createGain(), p = ctx.createStereoPanner();
-    o.type = 'sine'; o.frequency.value = hz(m);
-    p.pan.value = (((step * 37) % 100) / 50 - 1) * 0.8;
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(0.03, t + 1.2);
-    g.gain.linearRampToValueAtTime(0, t + 4.5);
-    o.connect(g); g.connect(p); p.connect(this.L.shimmer);
-    o.start(t); o.stop(t + 4.6);
-  }
-
   impulse(sec, decay) {
     const r = this.ctx.sampleRate, n = Math.floor(r * sec), b = this.ctx.createBuffer(2, n, r);
     for (let c = 0; c < 2; c++) {
@@ -245,7 +230,7 @@ playBtn.onclick = () => {
   if (music.running) { music.stop(); playBtn.textContent = 'PLAY'; status.textContent = 'stopped'; }
   else { music.start(); playBtn.textContent = 'STOP'; status.textContent = 'starting...'; }
 };
-for (const n of ['pad', 'bass', 'lead', 'shimmer']) $('L_' + n).onchange = e => music.setLayer(n, e.target.checked);
+for (const n of ['pad', 'bass', 'lead']) $('L_' + n).onchange = e => music.setLayer(n, e.target.checked);
 
 function hook(id, fmt, apply) {
   const el = $(id), out = $(id + 'V');

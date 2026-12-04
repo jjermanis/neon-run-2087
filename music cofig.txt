@@ -1,0 +1,9 @@
+For when the game is over:
+Just go with the default, except shimmer is disabled. That'll always be off.
+
+
+For the end of a level:
+Tempo up to 80
+Bass is disabled
+Reverb down to 25%
+Maybe ask if there is a way to make it upbeat?

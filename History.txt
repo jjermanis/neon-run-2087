@@ -125,6 +125,17 @@ to edit - that will be helpful. I like the initial song, but some changes
 are needed.
 
 
+Version 02.02	8 minutes dev	0 minutes CPU	2 minutes test		4 hours
+
+The next big step is to integrate this music playing into the game. But first,
+I want to make a change that I know I want. There are 4 different elements
+to the music, one of them labelled Shimmer. What can I say - I hated that
+sound. I asked Claude to remove that from the test app entirely. This was
+done. Glad I did it now - not massive, but there were six different changes
+to make. Better to do it early.
+Next plan will be to integrate into the game.
+
+
 
 TODO add the MIT license
 TODO ideas for more configurable level settings. Degree to which the road
@@ -136,6 +147,9 @@ TODO integrate with the C64 intro - loading the program and the hacker screen
 TODO add a "SID-style audio (engine drone, crash noise, a chiptune title tune)"
 TODO maybe a song based on End Titles, in Soundtrack from Blade Runner
 TODO game needs an icon
+TODO make Level 1 and 2 easier. Really, Level 1 should always be passable by
+	everyone, and Level 2 should be possible. Raise the other car speed in 
+	both these levels to reflect that.
 TODO maybe the turns should be a bit more responsive? It can be a bit too
 	difficult to steer away from other cars. There was an earlier
 	adjustment, depending on speed. This should be a bit fast in general,
