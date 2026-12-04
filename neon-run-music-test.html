@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEON RUN 2087 - Music Test</title>
+<style>
+html,body{margin:0;background:#000;color:#9ad284;font:15px/1.5 monospace}
+main{max-width:560px;margin:0 auto;padding:24px 16px}
+h1{font-size:18px;margin:0 0 4px}
+p{margin:4px 0 16px;color:#6c6c6c}
+button{font:inherit;color:#000;background:#9ad284;border:0;padding:8px 20px;cursor:pointer}
+#status{margin:16px 0;color:#b8c76f;min-height:1.5em}
+fieldset{border:1px solid #444;margin:0 0 16px;padding:8px 12px}
+legend{color:#6c6c6c}
+label{display:inline-block;margin-right:16px;cursor:pointer}
+.row{display:flex;align-items:center;gap:12px;margin:6px 0}
+.row span:first-child{width:130px}
+.row input{flex:1}
+.row .v{width:70px;text-align:right}
+</style>
+</head>
+<body>
+<main>
+<h1>NEON RUN 2087 - MUSIC TEST</h1>
+<p>An original calm loop: 16 bars, D minor. Press Play (browsers need a click to start audio).</p>
+<button id="play">PLAY</button>
+<div id="status">stopped</div>
+<fieldset><legend>Layers</legend>
+<label><input type="checkbox" id="L_pad" checked> pad</label>
+<label><input type="checkbox" id="L_bass" checked> bass</label>
+<label><input type="checkbox" id="L_lead" checked> lead</label>
+<label><input type="checkbox" id="L_shimmer" checked> shimmer</label>
+</fieldset>
+<fieldset><legend>Controls</legend>
+<div class="row"><span>Tempo (BPM)</span><input type="range" id="bpm" min="40" max="80" step="1" value="54"><span class="v" id="bpmV"></span></div>
+<div class="row"><span>Volume</span><input type="range" id="vol" min="0" max="1" step="0.01" value="0.6"><span class="v" id="volV"></span></div>
+<div class="row"><span>Reverb</span><input type="range" id="rev" min="0" max="1" step="0.01" value="0.5"><span class="v" id="revV"></span></div>
+<div class="row"><span>Pad brightness</span><input type="range" id="br" min="400" max="3000" step="50" value="1100"><span class="v" id="brV"></span></div>
+</fieldset>
+<p id="len"></p>
+</main>
+
+<script>
+/* ===== ENGINE: no DOM access, so it can move to its own .js file later ===== */
+const CHORDS = [
+  { name: 'Dm9',     root: 38, pad: [50, 53, 57, 60, 64] },
+  { name: 'Bbmaj7',  root: 34, pad: [53, 58, 62, 65, 69] },
+  { name: 'Gm9',     root: 43, pad: [55, 58, 62, 65, 69] },
+  { name: 'A7b9',    root: 33, pad: [57, 61, 64, 67, 70] },
+  { name: 'Dm9',     root: 38, pad: [50, 53, 57, 60, 64] },
+  { name: 'Bbmaj7',  root: 34, pad: [53, 58, 62, 65, 69] },
+  { name: 'Em7b5',   root: 40, pad: [52, 55, 58, 62, 65] },
+  { name: 'A7b9',    root: 33, pad: [57, 61, 64, 67, 70] }
+];
+// Lead melody: [start beat, length in beats, MIDI note]. Loop = 64 beats (16 bars of 4/4).
+const LEAD = [
+  [1, 2.5, 69], [3.5, 1.5, 67], [5, 3, 65],
+  [9, 2, 69], [11, 1, 70], [12, 4, 74],
+  [17, 2, 72], [19, 1.5, 70], [20.5, 1.5, 69], [22, 2, 67],
+  [25, 2.5, 73], [27.5, 1.5, 70], [29, 3, 69],
+  [33, 3, 74], [36, 1.5, 72], [37.5, 2.5, 69],
+  [41, 2, 70], [43, 1.5, 69], [44.5, 3.5, 65],
+  [49, 2.5, 70], [51.5, 1.5, 67], [53, 3, 64],
+  [57, 3, 73], [60, 1, 74], [61, 3, 69]
+];
+const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+
+class NeonMusic {
+  constructor() {
+    this.bpm = 54; this.vol = 0.6; this.reverb = 0.5; this.bright = 1100;
+    this.on = { pad: true, bass: true, lead: true, shimmer: true };
+    this.ctx = null; this.onStep = null;
+  }
+  get running() { return !!this.ctx; }
+
+  start() {
+    if (this.ctx) return;
+    const ctx = this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    ctx.resume();
+    this.master = ctx.createGain(); this.master.gain.value = 0;
+    const comp = ctx.createDynamicsCompressor();
+    this.master.connect(comp); comp.connect(ctx.destination);
+    this.master.gain.setTargetAtTime(this.vol, ctx.currentTime, 0.3);
+
+    this.verb = ctx.createConvolver(); this.verb.buffer = this.impulse(3.8, 2.2);
+    this.verbOut = ctx.createGain(); this.verbOut.gain.value = this.reverb;
+    this.verb.connect(this.verbOut); this.verbOut.connect(this.master);
+
+    this.delay = ctx.createDelay(4);
+    this.fb = ctx.createGain(); this.fb.gain.value = 0.38;
+    const dlp = ctx.createBiquadFilter(); dlp.type = 'lowpass'; dlp.frequency.value = 1600;
+    const delOut = ctx.createGain(); delOut.gain.value = 0.5;
+    this.delay.connect(dlp); dlp.connect(this.fb); this.fb.connect(this.delay);
+    dlp.connect(delOut); delOut.connect(this.master); delOut.connect(this.verb);
+    this.setDelayTime();
+
+    this.L = {};
+    for (const [n, send] of [['pad', 0.5], ['bass', 0.1], ['lead', 0.6], ['shimmer', 1]]) {
+      const g = ctx.createGain(); g.gain.value = this.on[n] ? 1 : 0;
+      const s = ctx.createGain(); s.gain.value = send;
+      g.connect(this.master); g.connect(s); s.connect(this.verb);
+      this.L[n] = g;
+    }
+
+    this.padF = ctx.createBiquadFilter(); this.padF.type = 'lowpass'; this.padF.Q.value = 2;
+    this.padF.frequency.value = this.bright; this.padF.connect(this.L.pad);
+    const lfo = ctx.createOscillator(), lg = ctx.createGain();
+    lfo.frequency.value = 0.07; lg.gain.value = 350;
+    lfo.connect(lg); lg.connect(this.padF.frequency); lfo.start();
+
+    this.leadIn = ctx.createGain();
+    const lf = ctx.createBiquadFilter(); lf.type = 'lowpass'; lf.frequency.value = 2600;
+    this.leadIn.connect(lf); lf.connect(this.L.lead);
+    const ds = ctx.createGain(); ds.gain.value = 0.45;
+    this.L.lead.connect(ds); ds.connect(this.delay);
+
+    this.step = 0; this.t = ctx.currentTime + 0.15;
+    this.timer = setInterval(() => this.pump(), 60);
+  }
+
+  stop() {
+    if (!this.ctx) return;
+    clearInterval(this.timer);
+    const c = this.ctx;
+    this.master.gain.setTargetAtTime(0, c.currentTime, 0.12);
+    setTimeout(() => c.close(), 700);
+    this.ctx = null;
+  }
+
+  pump() {
+    const ctx = this.ctx; if (!ctx) return;
+    while (this.t < ctx.currentTime + 0.4) {
+      this.fire(this.step, this.t);
+      this.t += 30 / this.bpm;               // half a beat
+      this.step = (this.step + 1) % 128;     // 64 beats = 128 half-beats
+    }
+  }
+
+  fire(step, t) {
+    const spb = 60 / this.bpm;
+    if (step % 2 === 0 && this.onStep) {
+      const d = Math.max(0, (t - this.ctx.currentTime) * 1000);
+      setTimeout(() => this.onStep(step), d);
+    }
+    if (step % 16 === 0) {
+      const ch = CHORDS[step / 16];
+      this.padNotes(ch.pad, t, 8 * spb);
+      this.bassNote(ch.root, t, 8 * spb);
+    }
+    if (step % 8 === 0) this.shimmerNote(step, t);
+    for (const ev of LEAD) if (ev[0] * 2 === step) this.leadNote(ev[2], t, ev[1] * spb);
+  }
+
+  padNotes(notes, t, dur) {
+    const ctx = this.ctx;
+    for (const m of notes) for (const d of [-7, 0, 7]) {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sawtooth'; o.frequency.value = hz(m); o.detune.value = d;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.03, t + 2.2);
+      g.gain.setValueAtTime(0.03, t + dur);
+      g.gain.linearRampToValueAtTime(0, t + dur + 3.5);
+      o.connect(g); g.connect(this.padF);
+      o.start(t); o.stop(t + dur + 3.6);
+    }
+  }
+
+  bassNote(root, t, dur) {
+    const ctx = this.ctx;
+    for (const [type, m, amp] of [['triangle', root, 0.22], ['sine', root + 12, 0.08]]) {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type; o.frequency.value = hz(m);
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(amp, t + 0.6);
+      g.gain.setValueAtTime(amp, t + dur);
+      g.gain.linearRampToValueAtTime(0, t + dur + 1.5);
+      o.connect(g); g.connect(this.L.bass);
+      o.start(t); o.stop(t + dur + 1.6);
+    }
+  }
+
+  leadNote(m, t, dur) {
+    const ctx = this.ctx, end = t + Math.max(0.4, dur - 0.05);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.09, t + 0.25);
+    g.gain.setValueAtTime(0.09, end);
+    g.gain.linearRampToValueAtTime(0, end + 1.2);
+    g.connect(this.leadIn);
+    const vib = ctx.createOscillator(), vg = ctx.createGain();
+    vib.frequency.value = 5; vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(8, t + 0.9);
+    vib.connect(vg); vib.start(t); vib.stop(end + 1.3);
+    for (const d of [0, 6]) {
+      const o = ctx.createOscillator();
+      o.type = 'sawtooth'; o.frequency.value = hz(m); o.detune.value = d;
+      vg.connect(o.detune); o.connect(g);
+      o.start(t); o.stop(end + 1.3);
+    }
+  }
+
+  shimmerNote(step, t) {
+    const ctx = this.ctx, ch = CHORDS[Math.floor(step / 16)];
+    const m = ch.pad[(step * 7 + 3) % ch.pad.length] + 36;
+    const o = ctx.createOscillator(), g = ctx.createGain(), p = ctx.createStereoPanner();
+    o.type = 'sine'; o.frequency.value = hz(m);
+    p.pan.value = (((step * 37) % 100) / 50 - 1) * 0.8;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.03, t + 1.2);
+    g.gain.linearRampToValueAtTime(0, t + 4.5);
+    o.connect(g); g.connect(p); p.connect(this.L.shimmer);
+    o.start(t); o.stop(t + 4.6);
+  }
+
+  impulse(sec, decay) {
+    const r = this.ctx.sampleRate, n = Math.floor(r * sec), b = this.ctx.createBuffer(2, n, r);
+    for (let c = 0; c < 2; c++) {
+      const d = b.getChannelData(c); let lp = 0;
+      for (let i = 0; i < n; i++) {
+        lp += ((Math.random() * 2 - 1) - lp) * 0.3;     // darken the tail
+        d[i] = lp * Math.pow(1 - i / n, decay);
+      }
+    }
+    return b;
+  }
+
+  setDelayTime() { if (this.ctx) this.delay.delayTime.setTargetAtTime(0.75 * 60 / this.bpm, this.ctx.currentTime, 0.1); }
+  setBpm(v) { this.bpm = v; this.setDelayTime(); }
+  setVolume(v) { this.vol = v; if (this.ctx) this.master.gain.setTargetAtTime(v, this.ctx.currentTime, 0.1); }
+  setReverb(v) { this.reverb = v; if (this.ctx) this.verbOut.gain.setTargetAtTime(v, this.ctx.currentTime, 0.1); }
+  setBright(v) { this.bright = v; if (this.ctx) this.padF.frequency.setTargetAtTime(v, this.ctx.currentTime, 0.1); }
+  setLayer(n, on) { this.on[n] = on; if (this.ctx) this.L[n].gain.setTargetAtTime(on ? 1 : 0, this.ctx.currentTime, 0.15); }
+}
+
+/* ===== UI ===== */
+const music = new NeonMusic();
+const $ = id => document.getElementById(id);
+const status = $('status'), playBtn = $('play');
+
+music.onStep = step => {
+  const bar = Math.floor(step / 8) + 1, beat = (step / 2) % 4 + 1;
+  status.textContent = 'playing  bar ' + bar + '/16  beat ' + beat + '  chord ' + CHORDS[Math.floor(step / 16)].name;
+};
+playBtn.onclick = () => {
+  if (music.running) { music.stop(); playBtn.textContent = 'PLAY'; status.textContent = 'stopped'; }
+  else { music.start(); playBtn.textContent = 'STOP'; status.textContent = 'starting...'; }
+};
+for (const n of ['pad', 'bass', 'lead', 'shimmer']) $('L_' + n).onchange = e => music.setLayer(n, e.target.checked);
+
+function hook(id, fmt, apply) {
+  const el = $(id), out = $(id + 'V');
+  const upd = () => { out.textContent = fmt(+el.value); apply(+el.value); $('len').textContent =
+    'Loop length: 64 beats = ' + Math.round(3840 / music.bpm) + ' s at ' + music.bpm + ' BPM.'; };
+  el.oninput = upd; upd();
+}
+hook('bpm', v => v + '', v => music.setBpm(v));
+hook('vol', v => Math.round(v * 100) + '%', v => music.setVolume(v));
+hook('rev', v => Math.round(v * 100) + '%', v => music.setReverb(v));
+hook('br', v => v + ' Hz', v => music.setBright(v));
+</script>
+</body>
+</html>

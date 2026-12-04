@@ -20,6 +20,6 @@ This is intended to look and play like a Commodore-64 version of the game.
 There is no "solving" the game. There is no goal for how many levels you pass. You determine what your goal is.
 
 
-## From Release #1 (Build 01.10 on 12/2/26)
+## From Release #1 (Build 01.09 on 12/2/26)
 
 * Initial version of the game.

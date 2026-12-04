@@ -110,6 +110,21 @@ need to get an average score from my playing. Levels 10-12 are those same
 levels, but they need to match one of my better scores.
 
 
+Version 1 was published with 01.09 on 12/2/26
+
+
+Version 02.01	23 minutes dev	2 minutes CPU	0 minutes test		3 hours 50
+
+Version 1 was the full game, in terms of playing. In Version 2, improving
+UI will be the main goal. In particular, there was zero audio in Version 1.
+To lead off, I will be adding music to the game. I am not certain what I
+will do with music. My current thought: music plays between levels. Given 
+the theme of the game, my musical goal is something from Blade Runner. I 
+talked with Claude to mock up music for this. Claude create it, with a UI 
+to edit - that will be helpful. I like the initial song, but some changes 
+are needed.
+
+
 
 TODO add the MIT license
 TODO ideas for more configurable level settings. Degree to which the road
