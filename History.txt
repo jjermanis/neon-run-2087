@@ -136,6 +136,13 @@ to make. Better to do it early.
 Next plan will be to integrate into the game.
 
 
+Version 02.03	8 minutes dev	2 minutes CPU	0 minutes test		4 hours 10
+
+This was a simple one. I asked Claude to convert the test HTML music file to 
+JS code. This is done and committed.
+Next step: integrate it into the game.
+
+
 
 TODO add the MIT license
 TODO ideas for more configurable level settings. Degree to which the road
