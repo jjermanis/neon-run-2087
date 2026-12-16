@@ -12,6 +12,7 @@ canvas{display:block;background:#000;image-rendering:pixelated;image-rendering:c
 </head>
 <body>
 <canvas id="c" width="320" height="200"></canvas>
+<script src="neon-music.js"></script>
 <script>
 (() => {
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
@@ -97,7 +98,9 @@ const CAR_W = 0.4;      // car width in half-road units; lane is 0.667, so 0.4 /
 const PLAYER_W = CAR_W * ROAD_HW * 110 / 120;  // player car width in px (row 110) = 44
 const START_ROW = 4;    // first visible road row below the horizon; cars first appear here
 const START_D = 40 / START_ROW;    // distance at that row (10 for row 4)
-const FINISH_LINE = 0.34;            
+const FINISH_LINE = 0.34;         
+// Music played when a level ends. Same settings for LEVEL COMPLETE and TIME UP for now.
+const LEVEL_END_MUSIC = { bpm: 54, pad: true, bass: true, lead: true };   
 
 // Integer scaling to fill the window
 function fit() {
@@ -201,6 +204,7 @@ let state = 'title', speed = 0, px = 0, pos = 0, curve = 0,
     skyOff = 0, time = level.time, cars = [], spawnT = 1, crashT = 0, invuln = 0;
 const keys = {};
 let endPos = 0;                     // pos at the moment the time ran out
+let musicReady = false, musicOn = false;   // audio unlocked yet? music started for this level end?
 let carD = PD, lineD = 0, crossed = false;  // finish run: car's distance from the frozen camera, finish line's distance, line crossed?
 const CAR_COLS = ['P', 'Y', 'l', 'W', 'G', 'O'], TRUCK_COLS = ['M', 'S', 'l'];
 
@@ -218,6 +222,24 @@ function start() {
   state = 'play'; speed = 0; px = 0; pos = 0; curve = 0; seg = { start: 0, len: 30, bend: 0, prev: 0 };
   level = LEVELS[levelIndex]; time = level.time; cars = []; spawnT = 1; crashT = 0; invuln = 0;
 }
+
+function beginLevel() {                       // called when Enter starts a level
+  if (window.NeonMusic) {
+    if (!musicReady) { NeonMusic.unlock(); musicReady = true; }   // first Enter: allow audio
+    NeonMusic.stop();                                             // music ends when the next level starts
+  }
+  musicOn = false;
+  start();
+}
+
+function syncMusic() {                        // runs every frame: starts the music when a level ends
+  const ended = state === 'over' || (state === 'finish' && crossed);
+  if (ended && !musicOn) {
+    musicOn = true;
+    if (window.NeonMusic) NeonMusic.start(LEVEL_END_MUSIC);
+  }
+}
+
 
 function update(dt) {
   if (state === 'title') return;
@@ -387,8 +409,8 @@ addEventListener('keydown', e => {
   if (e.key.startsWith('Arrow')) e.preventDefault();
   keys[e.key] = true;
   if (e.key === 'Enter') {
-    if (state === 'title' || state === 'over') { levelIndex = 0; start(); }   // new game, or game over: back to Level 1
-    else if (state === 'finish' && crossed) { levelIndex = (levelIndex + 1) % LEVELS.length; start(); }  // next level; after the last, back to Level 1
+    if (state === 'title' || state === 'over') { levelIndex = 0; beginLevel(); }   // new game, or game over: back to Level 1
+    else if (state === 'finish' && crossed) { levelIndex = (levelIndex + 1) % LEVELS.length; beginLevel(); }  // next level; after the last, back to Level 1  
   }
 });
 addEventListener('keyup', e => { keys[e.key] = false; });
@@ -396,7 +418,7 @@ addEventListener('keyup', e => { keys[e.key] = false; });
 let last = performance.now();
 function frame(t) {
   const dt = Math.min(0.05, (t - last) / 1000); last = t;
-  update(dt); render(); requestAnimationFrame(frame);
+  update(dt); syncMusic(); render(); requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 })();

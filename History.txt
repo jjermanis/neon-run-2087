@@ -143,7 +143,19 @@ JS code. This is done and committed.
 Next step: integrate it into the game.
 
 
+Version 02.04	7 minutes dev	1 minute CPU	2 minutes test		4 hours 20
 
+Now that it is easily accessible, now we start the music and the end of each
+level. This was also easy to ask for, and worked on the first attempt. The
+music plays whether the player has completed the level, or failed.
+Next: play sad or happy variants at the end of the level, depending on whether
+they made it.
+
+
+
+TODO have "happy" and "sad" variants to the music, placed on how the level 
+	ended.
+TODO add sound effects for the game being played
 TODO add the MIT license
 TODO ideas for more configurable level settings. Degree to which the road
 	turns. Duration before the first turn (this is currently hard-coded)
@@ -151,8 +163,6 @@ TODO change the layout of the text when the level is passed. The level
 	complete text touches the time and speed. Add a gap there.
 TODO this will resize to any dimensions. Maybe a max?
 TODO integrate with the C64 intro - loading the program and the hacker screen
-TODO add a "SID-style audio (engine drone, crash noise, a chiptune title tune)"
-TODO maybe a song based on End Titles, in Soundtrack from Blade Runner
 TODO game needs an icon
 TODO make Level 1 and 2 easier. Really, Level 1 should always be passable by
 	everyone, and Level 2 should be possible. Raise the other car speed in 
