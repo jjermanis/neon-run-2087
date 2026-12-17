@@ -99,8 +99,6 @@ const PLAYER_W = CAR_W * ROAD_HW * 110 / 120;  // player car width in px (row 11
 const START_ROW = 4;    // first visible road row below the horizon; cars first appear here
 const START_D = 40 / START_ROW;    // distance at that row (10 for row 4)
 const FINISH_LINE = 0.34;         
-// Music played when a level ends. Same settings for LEVEL COMPLETE and TIME UP for now.
-const LEVEL_END_MUSIC = { bpm: 54, pad: true, bass: true, lead: true };   
 
 // Integer scaling to fill the window
 function fit() {
@@ -236,7 +234,7 @@ function syncMusic() {                        // runs every frame: starts the mu
   const ended = state === 'over' || (state === 'finish' && crossed);
   if (ended && !musicOn) {
     musicOn = true;
-    if (window.NeonMusic) NeonMusic.start(LEVEL_END_MUSIC);
+    if (window.NeonMusic) NeonMusic.start(state === 'finish' ? 'complete' : 'timeup');
   }
 }
 

@@ -5,17 +5,20 @@
  * Usage:
  *   <script src="neon-music.js"></script>
  *   NeonMusic.unlock();                        // call once from a key or click handler, as early as allowed
- *   NeonMusic.start({ bpm: 54, bass: true });  // play from bar 1, loops until stopped (options below)
+ *   NeonMusic.start('complete');               // play a named version from bar 1, loops until stopped
  *   NeonMusic.stop();                          // fade out and stop
  *   NeonMusic.setVolume(0.6);                  // 0 to 1 (default 0.6)
  *   NeonMusic.isPlaying();                     // true or false
  *
- * start() options, all optional:
- *   bpm   tempo in beats per minute (default 54; the test page used 40 to 80)
- *   pad   true/false, the chord pad   (default true)
- *   bass  true/false, the bass        (default true)
- *   lead  true/false, the melody      (default true)
- * Options are read when the song starts; they do not change a song that is already playing.
+ * start() takes the name of a version from the SCENES table below ('timeup' or 'complete'),
+ * or a settings object for experiments, e.g. NeonMusic.start({ bpm: 70, bass: false }).
+ * Settings left out of an object use the 'timeup' values. An unknown name plays 'timeup'.
+ *   bpm     tempo in beats per minute (the test page used 40 to 80)
+ *   pad     true/false, the chord pad
+ *   bass    true/false, the bass
+ *   lead    true/false, the melody
+ *   reverb  0 to 1, the amount of reverb (0.5 = 50% on the test page)
+ * Settings are read when the song starts; they do not change a song that is already playing.
  *
  * Browsers block audio until the user interacts with the page, so unlock() (or the
  * first start()) must be called inside a click or key handler.
@@ -47,7 +50,13 @@
   ];
   var LOOP_STEPS = 128;      // 64 beats = 128 half-beats
   var PAD_BRIGHT = 1100;     // pad filter cutoff (Hz)
-  var REVERB = 0.5;          // reverb amount
+
+  // Named versions of the music. NeonMusic.start('name') plays one of these.
+  var SCENES = {
+    timeup:   { bpm: 54, pad: true, bass: true,  lead: true, reverb: 0.5 },    // time ran out: the original sound
+    complete: { bpm: 108, pad: true, bass: false, lead: true, reverb: 0.25 }    // finish line crossed in time
+  };
+  var DEFAULT_SCENE = 'timeup';
 
   var ctx = null, master = null, irBuf = null, current = null;
   var volume = 0.6;
@@ -109,7 +118,7 @@
     s.verb = ctx.createConvolver();
     s.verb.buffer = irBuf;
     var verbOut = ctx.createGain();
-    verbOut.gain.value = REVERB;
+    verbOut.gain.value = o.reverb;
     s.verb.connect(verbOut);
     verbOut.connect(s.bus);
 
@@ -262,14 +271,14 @@
     ensureAudio();
   }
 
-  function start(opts) {
+  function start(which) {
     if (current) return;
     if (!ensureAudio()) return;
-    var o = { bpm: 54, pad: true, bass: true, lead: true };
-    if (opts) {
-      for (var k in o) {
-        if (Object.prototype.hasOwnProperty.call(o, k) && opts[k] != null) o[k] = opts[k];
-      }
+    var base = SCENES[DEFAULT_SCENE];
+    var picked = typeof which === 'string' ? SCENES[which] : which;   // a scene name, or a settings object
+    var o = {};
+    for (var k in base) {
+      if (Object.prototype.hasOwnProperty.call(base, k)) o[k] = (picked && picked[k] != null) ? picked[k] : base[k];
     }
     var s = buildSong(o);
     current = s;

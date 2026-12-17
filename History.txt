@@ -152,9 +152,20 @@ Next: play sad or happy variants at the end of the level, depending on whether
 they made it.
 
 
+Version 02.05	16 minutes dev	1 minute CPU	3 minutes test		4 hours 40
 
-TODO have "happy" and "sad" variants to the music, placed on how the level 
-	ended.
+As indicated: the music should changes if the player completed the level, or 
+if the did not and it's game over. If it is game over, the music does not
+change at all. If the player completes the level in time, the music is the 
+same, but peppy: it is twice as fast, no bass, and less reverb.
+To clean this up, all the musical numbers are out of the game itself - it is
+moved to the music JavaScript. There are two different names that can be 
+by the game to select the music used: timeup (aka game over) and complete 
+(aka passed the level). It is integrated and works - to test I made the 
+levels (temporarily) super short to confirm.
+
+
+
 TODO add sound effects for the game being played
 TODO add the MIT license
 TODO ideas for more configurable level settings. Degree to which the road
