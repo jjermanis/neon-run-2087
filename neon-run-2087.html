@@ -13,6 +13,7 @@ canvas{display:block;background:#000;image-rendering:pixelated;image-rendering:c
 <body>
 <canvas id="c" width="320" height="200"></canvas>
 <script src="neon-music.js"></script>
+<script src="neon-sfx.js"></script>
 <script>
 (() => {
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
@@ -222,10 +223,12 @@ function start() {
 }
 
 function beginLevel() {                       // called when Enter starts a level
-  if (window.NeonMusic) {
-    if (!musicReady) { NeonMusic.unlock(); musicReady = true; }   // first Enter: allow audio
-    NeonMusic.stop();                                             // music ends when the next level starts
+  if (!musicReady) {                                              // first Enter: allow audio
+    musicReady = true;
+    if (window.NeonMusic) NeonMusic.unlock();
+    if (window.NeonSfx) NeonSfx.unlock();
   }
+  if (window.NeonMusic) NeonMusic.stop();                         // music ends when the next level starts
   musicOn = false;
   start();
 }
@@ -298,6 +301,15 @@ function update(dt) {
     for (const c of cars) {
       const lo = Math.min(c.od, c.d), hi = Math.max(c.od, c.d);
       if (hi >= 0.30 && lo <= 0.46 && Math.abs((c.lane - 1) * 0.667 - px) < CAR_W) { crashT = 1.5; speed = 0; break; }
+    }
+  }
+  // Overtaking whoosh: a car crosses the player's distance (not on the frame we crash)
+  if (play && crashT <= 0 && window.NeonSfx) {
+    for (const c of cars) {
+      if (c.od > PD && c.d <= PD) {
+        const dx = (c.lane - 1) * 0.667 - px;       // car's sideways offset from you, in road units
+        NeonSfx.pass(dx / 1.4, (speed - c.sp) / MAX);
+      }
     }
   }
   if (invuln > 0) invuln -= dt;

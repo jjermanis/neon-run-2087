@@ -165,6 +165,18 @@ by the game to select the music used: timeup (aka game over) and complete
 levels (temporarily) super short to confirm.
 
 
+Version 02.06	14 minutes dev	2 minute CPU	4 minutes test		5 hours
+
+Now we add sound effects. I will do them one at a time, to make it easier
+to test. To keep this more cleanly organize, similar to music, sound
+effects will be coded in their own JS file.
+The first sound is the sound of passing a car. I asked Claude for 
+suggestion. It provided one. On testing, a little quiet, a little high
+pitched. I switched to a bit louder and lower pitch. It's better. I'm
+not sure I will stick with this, but I will for now. I want to see how
+multiple sounds fit together.
+
+
 
 TODO add sound effects for the game being played
 TODO add the MIT license
