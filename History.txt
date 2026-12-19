@@ -177,6 +177,15 @@ not sure I will stick with this, but I will for now. I want to see how
 multiple sounds fit together.
 
 
+Version 02.07	20 minutes dev	2 minutes CPU	3 minutes test		5 hours 25
+
+Next sound effect: crashing. Claude first attempt adjust the volume by
+the players scene. Adjusting volume by speed didn't have much of an effect:
+a collision and 200 and at 70 sounded the same. I had the audio volume be
+more extreme, and I changed the volume from being based on the speed to
+being the difference in speeds the player and the car it hits. Much better.
+
+
 
 TODO add sound effects for the game being played
 TODO add the MIT license

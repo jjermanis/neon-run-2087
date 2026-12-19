@@ -6,6 +6,7 @@
  *   <script src="neon-sfx.js"></script>
  *   NeonSfx.unlock();               // once, from a key or click handler
  *   NeonSfx.pass(pan, rel);         // overtaking whoosh (see below)
+ *   NeonSfx.crash(power);           // crash; power 0 to 1 is how hard the hit was (closing speed / top speed)
  *   NeonSfx.setVolume(0.7);         // 0 to 1 (default 0.7); 0 mutes
  *
  * pass(pan, rel):
@@ -15,7 +16,7 @@
 (function () {
   'use strict';
 
-  var ctx = null, master = null, noiseBuf = null, volume = 0.7;
+  var ctx = null, master = null, crashMaster = null, noiseBuf = null, volume = 0.7;
 
   function ensureAudio() {
     if (ctx) {
@@ -30,6 +31,19 @@
     var comp = ctx.createDynamicsCompressor();
     master.connect(comp);
     comp.connect(ctx.destination);
+
+    // The crash has its own, gentler path, so a hard hit stays much louder than a soft one
+    crashMaster = ctx.createGain();
+    crashMaster.gain.value = volume;
+    var crashComp = ctx.createDynamicsCompressor();
+    crashComp.threshold.value = -10;
+    crashComp.knee.value = 10;
+    crashComp.ratio.value = 4;
+    crashComp.attack.value = 0.003;
+    crashComp.release.value = 0.25;
+    crashMaster.connect(crashComp);
+    crashComp.connect(ctx.destination);
+
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
     var d = noiseBuf.getChannelData(0);
     for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -76,12 +90,63 @@
     o.stop(t + dur + 0.05);
   }
 
+  // Crash: a heavy thump, a crunching noise burst, and a falling tone. About 1.4 seconds.
+  function crash(power) {
+    if (!ctx || ctx.state !== 'running') return;          // not unlocked yet: stay silent
+    power = Math.max(0, Math.min(1, power == null ? 1 : power));
+    var t = ctx.currentTime;
+    var out = ctx.createGain();
+    out.gain.value = 0.25 + 0.45 * power;                  // a harder hit is louder (0.15 for a nudge, 0.7 for a full-speed hit)
+    out.connect(crashMaster);
+
+    var o = ctx.createOscillator(), og = ctx.createGain(); // 1. thump: sine falling from 150 Hz to 35 Hz
+    o.type = 'sine';
+    o.frequency.setValueAtTime(150, t);
+    o.frequency.exponentialRampToValueAtTime(35, t + 0.35);
+    og.gain.setValueAtTime(0.8, t);
+    og.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+    o.connect(og);
+    og.connect(out);
+    o.start(t);
+    o.stop(t + 0.55);
+
+    var src = ctx.createBufferSource();                    // 2. crunch: noise through a closing low-pass
+    src.buffer = noiseBuf;
+    var lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.Q.value = 1;
+    lp.frequency.setValueAtTime(3000, t);
+    lp.frequency.exponentialRampToValueAtTime(250, t + 1.3);
+    var ng = ctx.createGain();
+    ng.gain.setValueAtTime(0.0001, t);
+    ng.gain.exponentialRampToValueAtTime(0.7, t + 0.01);
+    for (var i = 1; i <= 8; i++) ng.gain.setValueAtTime(0.35 + Math.random() * 0.35, t + i * 0.045);  // ragged start
+    ng.gain.setValueAtTime(0.55, t + 0.4);
+    ng.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
+    src.connect(lp);
+    lp.connect(ng);
+    ng.connect(out);
+    src.start(t, Math.random() * 0.5, 1.45);
+
+    var s = ctx.createOscillator(), sg = ctx.createGain();  // 3. falling tone: sawtooth from 320 Hz to 50 Hz
+    s.type = 'sawtooth';
+    s.frequency.setValueAtTime(320, t);
+    s.frequency.exponentialRampToValueAtTime(50, t + 0.9);
+    sg.gain.setValueAtTime(0.0001, t);
+    sg.gain.exponentialRampToValueAtTime(0.2, t + 0.02);
+    sg.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+    s.connect(sg);
+    sg.connect(out);
+    s.start(t);
+    s.stop(t + 0.95);
+  }
+
   function unlock() { ensureAudio(); }
 
   function setVolume(v) {
     volume = Math.min(1, Math.max(0, Number(v) || 0));
-    if (master) master.gain.value = volume;
+    if (master) { master.gain.value = volume; crashMaster.gain.value = volume; }
   }
 
-  window.NeonSfx = { unlock: unlock, pass: pass, setVolume: setVolume };
+  window.NeonSfx = { unlock: unlock, pass: pass, crash: crash, setVolume: setVolume };
 })();

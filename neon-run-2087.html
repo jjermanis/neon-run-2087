@@ -300,7 +300,10 @@ function update(dt) {
   if (active && invuln <= 0) {
     for (const c of cars) {
       const lo = Math.min(c.od, c.d), hi = Math.max(c.od, c.d);
-      if (hi >= 0.30 && lo <= 0.46 && Math.abs((c.lane - 1) * 0.667 - px) < CAR_W) { crashT = 1.5; speed = 0; break; }
+      if (hi >= 0.30 && lo <= 0.46 && Math.abs((c.lane - 1) * 0.667 - px) < CAR_W) {
+        if (window.NeonSfx) NeonSfx.crash((speed - c.sp) / MAX);   // closing speed; read before speed is zeroed
+        crashT = 1.5; speed = 0; break;
+      }
     }
   }
   // Overtaking whoosh: a car crosses the player's distance (not on the frame we crash)
