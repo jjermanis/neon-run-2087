@@ -241,6 +241,11 @@ function syncMusic() {                        // runs every frame: starts the mu
   }
 }
 
+function syncEngine() {                       // runs every frame: the engine sound follows the car's speed
+  if (!window.NeonSfx) return;
+  const driving = (state === 'play' && crashT <= 0) || (state === 'finish' && !crossed);
+  NeonSfx.engine(driving ? speed / MAX : -1);
+}
 
 function update(dt) {
   if (state === 'title') return;
@@ -431,7 +436,7 @@ addEventListener('keyup', e => { keys[e.key] = false; });
 let last = performance.now();
 function frame(t) {
   const dt = Math.min(0.05, (t - last) / 1000); last = t;
-  update(dt); syncMusic(); render(); requestAnimationFrame(frame);
+  update(dt); syncMusic(); syncEngine(); render(); requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 })();

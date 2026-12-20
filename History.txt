@@ -186,6 +186,14 @@ more extreme, and I changed the volume from being based on the speed to
 being the difference in speeds the player and the car it hits. Much better.
 
 
+Version 02.08	10 minutes dev	1 minutes CPU	9 minutes test		5 hours 45
+
+Next sound: the engine running. The game is based as set in 2087. So it's
+not a gas engine, but an electric engine. Claude created versions. The 
+initial version was too loud. I made several adjustments. I don't really
+like it. I may drop this sound - we'll see after more changes are made.
+
+
 
 TODO add sound effects for the game being played
 TODO add the MIT license

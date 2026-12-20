@@ -7,6 +7,7 @@
  *   NeonSfx.unlock();               // once, from a key or click handler
  *   NeonSfx.pass(pan, rel);         // overtaking whoosh (see below)
  *   NeonSfx.crash(power);           // crash; power 0 to 1 is how hard the hit was (closing speed / top speed)
+ *   NeonSfx.engine(level);          // engine sound; call every frame with speed / top speed, or -1 to turn it off
  *   NeonSfx.setVolume(0.7);         // 0 to 1 (default 0.7); 0 mutes
  *
  * pass(pan, rel):
@@ -96,7 +97,7 @@
     power = Math.max(0, Math.min(1, power == null ? 1 : power));
     var t = ctx.currentTime;
     var out = ctx.createGain();
-    out.gain.value = 0.25 + 0.45 * power;                  // a harder hit is louder (0.15 for a nudge, 0.7 for a full-speed hit)
+    out.gain.value = 0.25 + 0.45 * power;                  // a harder hit is louder (0.25 for a nudge, 0.7 for a full-speed hit)
     out.connect(crashMaster);
 
     var o = ctx.createOscillator(), og = ctx.createGain(); // 1. thump: sine falling from 150 Hz to 35 Hz
@@ -141,6 +142,54 @@
     s.stop(t + 0.95);
   }
 
+  // Engine: a smooth electric whine. Pitch, brightness and volume all rise with speed. No gear steps.
+  var eng = null;
+
+  function makeEngine() {
+    var e = {};
+    e.o1 = ctx.createOscillator();                          // body of the sound
+    e.o1.type = 'triangle';
+    e.o2 = ctx.createOscillator();                          // buzz, an octave up
+    e.o2.type = 'sawtooth';
+    var g2 = ctx.createGain();
+    g2.gain.value = 0.35;
+    e.lp = ctx.createBiquadFilter();
+    e.lp.type = 'lowpass';
+    e.lp.Q.value = 1;
+    e.gain = ctx.createGain();
+    e.gain.gain.value = 0.0001;
+    e.o1.connect(e.lp);
+    e.o2.connect(g2);
+    g2.connect(e.lp);
+    e.lp.connect(e.gain);
+    e.gain.connect(crashMaster);                            // the gentler path, so volume changes are not flattened
+    e.o1.start();
+    e.o2.start();
+    return e;
+  }
+
+  // level: speed / top speed, 0 to 1. Pass a negative number (or nothing) to switch the engine off.
+  function engine(level) {
+    if (!ctx || ctx.state !== 'running') return;
+    var t = ctx.currentTime;
+    if (level == null || level < 0) {
+      if (eng) {
+        var dead = eng;
+        eng = null;
+        dead.gain.gain.setTargetAtTime(0.0001, t, 0.15);
+        setTimeout(function () { dead.o1.stop(); dead.o2.stop(); dead.gain.disconnect(); }, 800);
+      }
+      return;
+    }
+    level = Math.min(1, level);
+    if (!eng) eng = makeEngine();
+    var f = 50 * Math.pow(3, level);                        // 60 Hz idle up to 360 Hz at top speed
+    eng.o1.frequency.setTargetAtTime(f, t, 0.08);
+    eng.o2.frequency.setTargetAtTime(f * 2.01, t, 0.08);    // slightly off an octave, for a little beating
+    eng.lp.frequency.setTargetAtTime(400 + 2000 * level, t, 0.08);
+    eng.gain.gain.setTargetAtTime(0.05 + 0.03 * level, t, 0.08);
+  }
+
   function unlock() { ensureAudio(); }
 
   function setVolume(v) {
@@ -148,5 +197,5 @@
     if (master) { master.gain.value = volume; crashMaster.gain.value = volume; }
   }
 
-  window.NeonSfx = { unlock: unlock, pass: pass, crash: crash, setVolume: setVolume };
+  window.NeonSfx = { unlock: unlock, pass: pass, crash: crash, engine: engine, setVolume: setVolume };
 })();
