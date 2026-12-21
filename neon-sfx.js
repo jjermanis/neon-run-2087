@@ -8,6 +8,7 @@
  *   NeonSfx.pass(pan, rel);         // overtaking whoosh (see below)
  *   NeonSfx.crash(power);           // crash; power 0 to 1 is how hard the hit was (closing speed / top speed)
  *   NeonSfx.engine(level);          // engine sound; call every frame with speed / top speed, or -1 to turn it off
+ *   NeonSfx.rumble(level);          // off-road gravel; call every frame with speed / top speed, or -1 to turn it off
  *   NeonSfx.setVolume(0.7);         // 0 to 1 (default 0.7); 0 mutes
  *
  * pass(pan, rel):
@@ -190,6 +191,56 @@
     eng.gain.gain.setTargetAtTime(0.05 + 0.03 * level, t, 0.08);
   }
 
+  // Off-road rumble: gravel. A deep rumble plus a crackle that flutters randomly. Louder with speed.
+  var rum = null;
+
+  function makeRumble() {
+    var r = {};
+    r.src = ctx.createBufferSource();                      // a looping loop of noise
+    r.src.buffer = noiseBuf;
+    r.src.loop = true;
+    r.low = ctx.createBiquadFilter();                      // deep rumble
+    r.low.type = 'lowpass';
+    r.low.frequency.value = 200;
+    var lowGain = ctx.createGain();
+    lowGain.gain.value = 1.2;
+    r.hi = ctx.createBiquadFilter();                       // gravel crackle
+    r.hi.type = 'bandpass';
+    r.hi.Q.value = 0.8;
+    r.crunch = ctx.createGain();                           // flutters randomly, which makes it crunchy
+    r.gain = ctx.createGain();
+    r.gain.gain.value = 0.0001;
+    r.src.connect(r.low);
+    r.low.connect(lowGain);
+    lowGain.connect(r.gain);
+    r.src.connect(r.hi);
+    r.hi.connect(r.crunch);
+    r.crunch.connect(r.gain);
+    r.gain.connect(crashMaster);                           // the gentler path, so volume changes are not flattened
+    r.src.start(0, Math.random() * 1.5);
+    return r;
+  }
+
+  // level: speed / top speed, 0 to 1. Pass a negative number (or nothing) to switch the rumble off.
+  function rumble(level) {
+    if (!ctx || ctx.state !== 'running') return;
+    var t = ctx.currentTime;
+    if (level == null || level < 0) {
+      if (rum) {
+        var dead = rum;
+        rum = null;
+        dead.gain.gain.setTargetAtTime(0.0001, t, 0.08);
+        setTimeout(function () { dead.src.stop(); dead.gain.disconnect(); }, 500);
+      }
+      return;
+    }
+    level = Math.min(1, level);
+    if (!rum) rum = makeRumble();
+    rum.hi.frequency.setTargetAtTime(700 + 1200 * level, t, 0.1);          // crackle gets brighter with speed
+    rum.crunch.gain.setTargetAtTime(0.2 + 1.3 * Math.random(), t, 0.02);   // random flutter: the gravel
+    rum.gain.gain.setTargetAtTime(0.05 + 0.3 * level, t, 0.1);             // louder with speed
+  }
+
   function unlock() { ensureAudio(); }
 
   function setVolume(v) {
@@ -197,5 +248,5 @@
     if (master) { master.gain.value = volume; crashMaster.gain.value = volume; }
   }
 
-  window.NeonSfx = { unlock: unlock, pass: pass, crash: crash, engine: engine, setVolume: setVolume };
+  window.NeonSfx = { unlock: unlock, pass: pass, crash: crash, engine: engine, rumble: rumble, setVolume: setVolume };
 })();

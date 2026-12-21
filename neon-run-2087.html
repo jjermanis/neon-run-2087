@@ -204,6 +204,7 @@ let state = 'title', speed = 0, px = 0, pos = 0, curve = 0,
 const keys = {};
 let endPos = 0;                     // pos at the moment the time ran out
 let musicReady = false, musicOn = false;   // audio unlocked yet? music started for this level end?
+let offRoad = false;                       // true while the off-road drag is slowing the car
 let carD = PD, lineD = 0, crossed = false;  // finish run: car's distance from the frozen camera, finish line's distance, line crossed?
 const CAR_COLS = ['P', 'Y', 'l', 'W', 'G', 'O'], TRUCK_COLS = ['M', 'S', 'l'];
 
@@ -245,6 +246,7 @@ function syncEngine() {                       // runs every frame: the engine so
   if (!window.NeonSfx) return;
   const driving = (state === 'play' && crashT <= 0) || (state === 'finish' && !crossed);
   NeonSfx.engine(driving ? speed / MAX : -1);
+  NeonSfx.rumble(state === 'play' && crashT <= 0 && offRoad ? speed / MAX : -1);   // gravel while the drag is slowing us
 }
 
 function update(dt) {
@@ -265,7 +267,8 @@ function update(dt) {
     px += steer * 1.7 * (speed / MAX * 0.8 + (speed > 5 ? 0.2 : 0)) * dt;
   } else if (state === 'over') speed -= 60 * dt;
   else speed = 0;
-  if (Math.abs(px) > 1.12 && speed > 80) speed -= 140 * dt;   // off-road drag
+  offRoad = Math.abs(px) > 1.12 && speed > 80;                // off-road drag applies
+  if (offRoad) speed -= 140 * dt;
   speed = Math.max(0, Math.min(MAX, speed));
 
   px -= curve * (speed / MAX) * (speed / MAX) * 0.9 * dt;                      // curve pushes player outward

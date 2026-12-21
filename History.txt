@@ -186,7 +186,7 @@ more extreme, and I changed the volume from being based on the speed to
 being the difference in speeds the player and the car it hits. Much better.
 
 
-Version 02.08	10 minutes dev	1 minutes CPU	9 minutes test		5 hours 45
+Version 02.08	10 minutes dev	1 minute CPU	9 minutes test		5 hours 45
 
 Next sound: the engine running. The game is based as set in 2087. So it's
 not a gas engine, but an electric engine. Claude created versions. The 
@@ -194,8 +194,25 @@ initial version was too loud. I made several adjustments. I don't really
 like it. I may drop this sound - we'll see after more changes are made.
 
 
+Version 02.09	6 minutes dev	1 minute CPU	3 minutes test		5 hours 55
 
-TODO add sound effects for the game being played
+Next sound: gravel sound on the road. As-is, when the player gets off the 
+road, the car slows down. To notify the play, a gravel sound is made as the
+player goes off road.
+I like the first attempt made by Claude. It stops the gravel noise at a
+speed of 80. Maybe not realistic, but helpful - that's the speed that the
+player isn't slowed down off road.
+I noticed that the player has to be REALLY off road to slow down. I'll
+make a TODO to change that, make it slow down sooner. As-is, you can
+probably rise down the barely on the road and play amazing: they won't
+slow down and they won't hit cards. Need to close the up.
+
+
+
+TODO add sound effects for the game being played. Potentials:
+	#5 Skid squeal
+	#10 Finish line (in this case: hint that the finish is close
+		before it appears. Something like 5 to 10.
 TODO add the MIT license
 TODO ideas for more configurable level settings. Degree to which the road
 	turns. Duration before the first turn (this is currently hard-coded)
