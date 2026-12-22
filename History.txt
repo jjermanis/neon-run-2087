@@ -219,11 +219,23 @@ settle on the pings happening 40 then 20 distance units away. As a
 rough estimate, each of those is two seconds away from the next.
 
 
+Version 02.11	4 minutes dev	0 minutes CPU	6 minutes test		6 hours 25
 
-TODO add sound effects for the game being played. Potentials:
-	#5 Skid squeal
-TODO the shoulder of the road that slows you down is very wide. Tighten it
-	up to prevent players from cheating, racing on the outside of lanes.
+From a couple builds ago, where I added a noise for driving off road, I
+noticed a way to cheat. The game let you go quite far off-road before it
+recognized and slowed you down. It was possible to drive so far over that
+you could avoid cars in that lane on the edge of the shoulder and the
+game would not slow you down.
+I narrowed the boundary for the edge of the road. It's a bit forgiving. 
+You need to get a tire completely off the road to slow it down. But 
+doing this takes away being able to avoid cars on the shoulder while 
+staying at full speed.
+
+
+
+TODO make Level 1 and 2 easier. Really, Level 1 should always be passable by
+	everyone, and Level 2 should be possible. Raise the other car speed in 
+	both these levels to reflect that.
 TODO add the MIT license
 TODO ideas for more configurable level settings. Degree to which the road
 	turns. Duration before the first turn (this is currently hard-coded)
@@ -232,14 +244,8 @@ TODO change the layout of the text when the level is passed. The level
 TODO this will resize to any dimensions. Maybe a max?
 TODO integrate with the C64 intro - loading the program and the hacker screen
 TODO game needs an icon
-TODO make Level 1 and 2 easier. Really, Level 1 should always be passable by
-	everyone, and Level 2 should be possible. Raise the other car speed in 
-	both these levels to reflect that.
 TODO maybe the turns should be a bit more responsive? It can be a bit too
 	difficult to steer away from other cars. There was an earlier
 	adjustment, depending on speed. This should be a bit fast in general,
 	maybe 10-20%.
-TODO this game allows you to run off the road. It does slow you down which is
-	a nice touch. Maybe crash when they are passed more than half way off.
-	This requires thought.
 TODO add more level. Get to an impossible level, around 13 or so.

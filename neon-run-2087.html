@@ -276,7 +276,7 @@ function update(dt) {
     px += steer * 1.7 * (speed / MAX * 0.8 + (speed > 5 ? 0.2 : 0)) * dt;
   } else if (state === 'over') speed -= 60 * dt;
   else speed = 0;
-  offRoad = Math.abs(px) > 1.12 && speed > 80;                // off-road drag applies
+  offRoad = Math.abs(px) > 0.94 && speed > 80;                // off-road drag applies
   if (offRoad) speed -= 140 * dt;
   speed = Math.max(0, Math.min(MAX, speed));
 

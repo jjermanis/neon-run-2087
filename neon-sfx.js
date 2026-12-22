@@ -269,14 +269,7 @@
 
   function setVolume(v) {
     volume = Math.min(1, Math.max(0, Number(v) || 0));
-    if (master) window.NeonSfx = { 
-      unlock: unlock, 
-      pass: pass, 
-      crash: crash, 
-      engine: engine, 
-      rumble: rumble, 
-      ping: ping, 
-      setVolume: setVolume };
+    if (master) { master.gain.value = volume; crashMaster.gain.value = volume; }
   }
 
   window.NeonSfx = { 
