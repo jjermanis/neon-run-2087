@@ -9,6 +9,7 @@
  *   NeonSfx.crash(power);           // crash; power 0 to 1 is how hard the hit was (closing speed / top speed)
  *   NeonSfx.engine(level);          // engine sound; call every frame with speed / top speed, or -1 to turn it off
  *   NeonSfx.rumble(level);          // off-road gravel; call every frame with speed / top speed, or -1 to turn it off
+ *   NeonSfx.ping(count);            // a soft car-style chime, played count times (1 or 2)
  *   NeonSfx.setVolume(0.7);         // 0 to 1 (default 0.7); 0 mutes
  *
  * pass(pan, rel):
@@ -241,12 +242,49 @@
     rum.gain.gain.setTargetAtTime(0.05 + 0.3 * level, t, 0.1);             // louder with speed
   }
 
+  // Ping: a soft, glass-like chime, like a modern car's alert. ping(2) plays it twice.
+  function chime(t) {
+    // [multiple of the base pitch, loudness, fade-out time in seconds]
+    [[1, 0.30, 0.55], [2, 0.08, 0.25], [3, 0.03, 0.15]].forEach(function (p) {
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.value = 880 * p[0];
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(p[1], t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + p[2]);
+      o.connect(g);
+      g.connect(crashMaster);
+      o.start(t);
+      o.stop(t + p[2] + 0.05);
+    });
+  }
+
+  function ping(count) {
+    if (!ctx || ctx.state !== 'running') return;          // not unlocked yet: stay silent
+    var t = ctx.currentTime;
+    for (var i = 0; i < (count || 1); i++) chime(t + i * 0.22);   // 0.22 s between pings
+  }
+
   function unlock() { ensureAudio(); }
 
   function setVolume(v) {
     volume = Math.min(1, Math.max(0, Number(v) || 0));
-    if (master) { master.gain.value = volume; crashMaster.gain.value = volume; }
+    if (master) window.NeonSfx = { 
+      unlock: unlock, 
+      pass: pass, 
+      crash: crash, 
+      engine: engine, 
+      rumble: rumble, 
+      ping: ping, 
+      setVolume: setVolume };
   }
 
-  window.NeonSfx = { unlock: unlock, pass: pass, crash: crash, engine: engine, rumble: rumble, setVolume: setVolume };
+  window.NeonSfx = { 
+    unlock: unlock, 
+    pass: pass, 
+    crash: crash, 
+    engine: engine, 
+    rumble: rumble, 
+    ping: ping, 
+    setVolume: setVolume };
 })();

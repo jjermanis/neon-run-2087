@@ -208,11 +208,22 @@ probably rise down the barely on the road and play amazing: they won't
 slow down and they won't hit cards. Need to close the up.
 
 
+Version 02.10	12 minutes dev	1 minute CPU	7 minutes test		6 hours 15
+
+Next sound: tone sounds when nearing the finish line. There is little
+indication of when the player gets close to the finish line. You can
+see the finish line on the horizon, but that's maybe one second away.
+I asked Claude to make a single ping when the finish line is coming
+up and a double ping when it's closed. I played around a bit: I
+settle on the pings happening 40 then 20 distance units away. As a
+rough estimate, each of those is two seconds away from the next.
+
+
 
 TODO add sound effects for the game being played. Potentials:
 	#5 Skid squeal
-	#10 Finish line (in this case: hint that the finish is close
-		before it appears. Something like 5 to 10.
+TODO the shoulder of the road that slows you down is very wide. Tighten it
+	up to prevent players from cheating, racing on the outside of lanes.
 TODO add the MIT license
 TODO ideas for more configurable level settings. Degree to which the road
 	turns. Duration before the first turn (this is currently hard-coded)
