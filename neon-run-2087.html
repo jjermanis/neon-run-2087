@@ -8,15 +8,19 @@
 html,body{margin:0;height:100%;background:#000;overflow:hidden}
 body{display:flex;align-items:center;justify-content:center}
 canvas{display:block;background:#000;image-rendering:pixelated;image-rendering:crisp-edges}
+#mute{position:fixed;font-size:22px;line-height:1;cursor:pointer;user-select:none;opacity:.6}
+#mute:hover{opacity:1}
 </style>
 </head>
 <body>
 <canvas id="c" width="320" height="200"></canvas>
+<span id="mute" title="Mute (M)">🔊</span>
 <script src="neon-music.js"></script>
 <script src="neon-sfx.js"></script>
 <script>
 (() => {
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const muteBtn = document.getElementById('mute');
 const W = 320, H = 200, HZ = 80, ROWS = H - HZ - 1;
 
 // C64 palette (Pepto). Letters are used by the sprite maps below.
@@ -107,6 +111,9 @@ const FINISH_LINE = 0.34;
 function fit() {
   const s = Math.max(1, Math.floor(Math.min(innerWidth / W, innerHeight / H)));
   cv.style.width = W * s + 'px'; cv.style.height = H * s + 'px';
+  const r = cv.getBoundingClientRect();                  // keep the mute button in the canvas's lower-left corner
+  muteBtn.style.left = (r.left + 6) + 'px';
+  muteBtn.style.bottom = (document.documentElement.clientHeight - r.bottom + 6) + 'px';
 }
 addEventListener('resize', fit); fit();
 
@@ -424,20 +431,32 @@ function render() {
     text(sp, W - 6 - tw(sp, 2), 4, 'L', 2);
     if (crashT > 0) ctext('CRASH', 20, 'Y', 2);
     if (state === 'finish' && crossed) {
-      ctext('LEVEL ' + (levelIndex + 1) + ' COMPLETE', 14, 'Y', 3);
+      ctext('LEVEL ' + (levelIndex + 1) + ' COMPLETE', 19, 'Y', 3);
       if (Math.floor(performance.now() / 500) & 1) ctext('PRESS ENTER', 110, 'Y', 2);
     }
     if (state === 'over') {
-      ctext('TIME UP', 14, 'Y', 4);
+      ctext('TIME UP', 16, 'Y', 4);
       if (SHOW_POS) ctext('DIST ' + Math.round(endPos), 92, 'Y', 2);
       if (Math.floor(performance.now() / 500) & 1) ctext('PRESS ENTER', 110, 'Y', 2);
     }
   }
 }
 
+const MUSIC_VOLUME = 0.6, SFX_VOLUME = 0.7;     // normal volumes; these match the defaults in neon-music.js and neon-sfx.js
+let muted = false;
+
+function setMuted(m) {
+  muted = m;
+  muteBtn.textContent = m ? '🔇' : '🔊';
+  if (window.NeonMusic) NeonMusic.setVolume(m ? 0 : MUSIC_VOLUME);
+  if (window.NeonSfx) NeonSfx.setVolume(m ? 0 : SFX_VOLUME);
+}
+muteBtn.addEventListener('click', () => setMuted(!muted));
+
 addEventListener('keydown', e => {
   if (e.key.startsWith('Arrow')) e.preventDefault();
   keys[e.key] = true;
+  if ((e.key === 'm' || e.key === 'M') && !e.repeat) setMuted(!muted);   // M toggles mute
   if (e.key === 'Enter') {
     if (state === 'title' || state === 'over') { levelIndex = 0; beginLevel(); }   // new game, or game over: back to Level 1
     else if (state === 'finish' && crossed) { levelIndex = (levelIndex + 1) % LEVELS.length; beginLevel(); }  // next level; after the last, back to Level 1  
