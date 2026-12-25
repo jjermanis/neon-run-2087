@@ -265,6 +265,10 @@
     for (var i = 0; i < (count || 1); i++) chime(t + i * 0.22);   // 0.22 s between pings
   }
 
+  // Pause and resume: suspends all sound, so anything in progress continues where it left off.
+  function pause() { if (ctx && ctx.state === 'running') ctx.suspend(); }
+  function resume() { if (ctx && ctx.state === 'suspended') ctx.resume(); }
+
   function unlock() { ensureAudio(); }
 
   function setVolume(v) {
@@ -279,5 +283,7 @@
     engine: engine, 
     rumble: rumble, 
     ping: ping, 
+    pause: pause, 
+    resume: resume, 
     setVolume: setVolume };
 })();

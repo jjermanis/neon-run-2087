@@ -248,10 +248,20 @@ the audio. You can also touch the M key to toggle Mute. The first
 update provided by Claude worked perfectly here.
 
 
+Version 02.15	21 minutes dev	1 minute CPU	3 minutes test		7 hours 20
+
+Another button added: Pause. For sure this is nice to have - there was no
+way to pause mid-level previously. This was a fairly significant change.
+Generally changes were minor, but there were 12 different locations over 3
+different files. But the initial version worked exactly as I wanted, no
+defect, no changes needed.
+
+
 
 TODO game needs an icon
 TODO add more level. Get to an impossible level, around 13 or so.
 TODO add the MIT license
+TODO update website, including this to main page, dropping the Santa Race
 TODO ideas for more configurable level settings. Degree to which the road
 	turns. Duration before the first turn (this is currently hard-coded)
 TODO this will resize to any dimensions. Maybe a max?

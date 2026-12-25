@@ -310,6 +310,10 @@
     if (master) master.gain.value = volume;
   }
 
+  // Pause and resume: suspends the sound, so the song continues where it left off.
+  function pause() { if (ctx && ctx.state === 'running') ctx.suspend(); }
+  function resume() { if (ctx && ctx.state === 'suspended') ctx.resume(); }
+
   function isPlaying() { return !!current; }
 
   window.NeonMusic = {
@@ -317,6 +321,9 @@
     start: start,
     stop: stop,
     setVolume: setVolume,
-    isPlaying: isPlaying
+    isPlaying: isPlaying,
+    pause: pause,
+    resume: resume
   };
 })();
+
