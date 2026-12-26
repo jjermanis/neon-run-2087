@@ -260,10 +260,10 @@ function syncMusic() {                        // runs every frame: starts the mu
 
 function syncEngine() {                       // runs every frame: the engine sound follows the car's speed
   if (!window.NeonSfx) return;
-  const driving = (state === 'play' && crashT <= 0) || (state === 'finish' && !crossed);
+  const driving = (state === 'play' && crashT <= 0) || state === 'coast' || (state === 'finish' && !crossed);
   NeonSfx.engine(driving ? speed / MAX : -1);
-  NeonSfx.rumble(state === 'play' && crashT <= 0 && offRoad ? speed / MAX : -1);   // gravel while the drag is slowing us
-  if (state === 'play') {
+  NeonSfx.rumble((state === 'play' || state === 'coast') && crashT <= 0 && offRoad ? speed / MAX : -1);   // gravel while the drag is slowing us
+  if (state === 'play' || state === 'coast') {
     const left = level.distance - pos;                       // distance units still to go
     if (!pingFar && left <= PING_FAR) { pingFar = true; NeonSfx.ping(1); }
     if (!pingNear && left <= PING_NEAR) { pingNear = true; NeonSfx.ping(2); }
@@ -277,16 +277,22 @@ function update(dt) {
     if (carD >= lineD) crossed = true;
     return;
   }
-  const play = state === 'play', active = play && crashT <= 0;
+  const play = state === 'play', coast = state === 'coast', active = play && crashT <= 0;
 
-  if (play) { time -= dt; if (time <= 0) { time = 0; endPos = pos; state = 'over'; } }
+  if (play) { 
+    time -= dt; 
+    if (time <= 0) { 
+      time = 0; 
+      state = 'coast'; // out of time: coast to a stop, no control
+    } 
+  }   
 
   if (active) {
     if (keys.ArrowUp) speed += 55 * dt; else speed -= 12 * dt;
     if (keys.ArrowDown) speed -= 150 * dt;
     const steer = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0);
     px += steer * 1.7 * (speed / MAX * 0.8 + (speed > 5 ? 0.2 : 0)) * dt;
-  } else if (state === 'over') speed -= 60 * dt;
+  } else if (state === 'over' || state === 'coast') speed -= 60 * dt;
   else speed = 0;
   offRoad = Math.abs(px) > 0.94 && speed > 80;                // off-road drag applies
   if (offRoad) speed -= 140 * dt;
@@ -295,11 +301,13 @@ function update(dt) {
   px -= curve * (speed / MAX) * (speed / MAX) * 0.9 * dt;                      // curve pushes player outward
   px = Math.max(-1.7, Math.min(1.7, px));
   pos += speed * KD * dt;
-  if (play && pos >= level.distance) {      // reached the Distance: freeze the world, car drives on
+  if ((play || coast) && pos >= level.distance) {   // reached the Distance: freeze the world, car drives on
     state = 'finish'; carD = PD; crossed = false; cars = [];
     lineD = level.distance + FINISH_LINE - pos;
     return;
   }
+
+  if (state === 'coast' && speed <= 0) { endPos = pos; state = 'over'; }   // stopped: now it is TIME UP
 
   while (pos >= seg.start + seg.len) seg = newSeg(seg.start + seg.len, seg.bend);
   const t = Math.min(1, (pos - seg.start) / EASE);
@@ -439,6 +447,7 @@ function render() {
       ctext('LEVEL ' + (levelIndex + 1) + ' COMPLETE', 19, 'Y', 3);
       if (!paused && Math.floor(performance.now() / 500) & 1) ctext('PRESS ENTER', 110, 'Y', 2);
     }
+    if (state === 'coast') ctext('TIME UP', 18, 'Y', 4);     // out of time: show it while the car coasts
     if (state === 'over') {
       ctext('TIME UP', 16, 'Y', 4);
       if (SHOW_POS) ctext('DIST ' + Math.round(endPos), 92, 'Y', 2);
@@ -462,7 +471,7 @@ muteBtn.addEventListener('click', () => setMuted(!muted));
 let paused = false;
 
 function setPaused(p) {
-  if (p && state !== 'play' && state !== 'finish') return;   // does nothing before the game starts or after it ends
+  if (p && state !== 'play' && state !== 'finish' && state !== 'coast') return;   // does nothing before the game starts or after it ends
   paused = p;
   if (p) {
     if (window.NeonSfx) NeonSfx.pause();

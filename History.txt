@@ -257,7 +257,21 @@ different files. But the initial version worked exactly as I wanted, no
 defect, no changes needed.
 
 
+Version 02.16	19 minutes dev	2 minutes CPU	4 minutes test		7 hours 45
 
+Previously the game would be over if you crossed the finish line just a
+hair before running out of time. Fair, but a bit frustrating. I added a
+bit of forgiveness: if you run out of time before crossing the finish
+line, the car slows down like usual. If you cross the finish line that way,
+you will move on to the next level. An edge case, but an exciting little
+event for sure, giving some hope at the very end.
+The first attempt from Claude worked well. I made a change to the timing
+to show TIME UP. Now, this works as I hoped.
+
+
+
+TODO next time you send requests to Claude, send source code. A few
+	changes were made, for values and line breaks.
 TODO game needs an icon
 TODO add more level. Get to an impossible level, around 13 or so.
 TODO add the MIT license
