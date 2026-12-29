@@ -216,7 +216,7 @@ sk.width = W; sk.height = SKH;
 let state = 'title', speed = 0, px = 0, pos = 0, curve = 0, 
     skyOff = 0, time = level.time, cars = [], spawnT = 1, crashT = 0, invuln = 0;
 const keys = {};
-let endPos = 0;                     // pos at the moment the time ran out
+let endPos = 0;                     // pos at the moment the car stops
 let musicReady = false, musicOn = false;   // audio unlocked yet? music started for this level end?
 let offRoad = false;                       // true while the off-road drag is slowing the car
 let pingFar = false, pingNear = false;     // warning pings already played this level
@@ -447,7 +447,7 @@ function render() {
       ctext('LEVEL ' + (levelIndex + 1) + ' COMPLETE', 19, 'Y', 3);
       if (!paused && Math.floor(performance.now() / 500) & 1) ctext('PRESS ENTER', 110, 'Y', 2);
     }
-    if (state === 'coast') ctext('TIME UP', 18, 'Y', 4);     // out of time: show it while the car coasts
+    if (state === 'coast') ctext('TIME UP', 16, 'Y', 4);     // out of time: show it while the car coasts
     if (state === 'over') {
       ctext('TIME UP', 16, 'Y', 4);
       if (SHOW_POS) ctext('DIST ' + Math.round(endPos), 92, 'Y', 2);
@@ -495,6 +495,38 @@ addEventListener('keydown', e => {
   }
 });
 addEventListener('keyup', e => { keys[e.key] = false; });
+
+// Tab icon: a C64-style mark (a blue "C" and two blocks), drawn once at startup as a PNG.
+(function () {
+  const BLUE = '#3f5fe0', RED = '#d6453a';          // icon colors; adjust to taste
+  const ic = document.createElement('canvas');
+  ic.width = ic.height = 32;
+  const g = ic.getContext('2d');
+
+  g.strokeStyle = BLUE;                               // the "C": a thick arc open to the right
+  g.lineWidth = 6;
+  g.lineCap = 'butt';
+  g.beginPath();
+  g.arc(12, 16, 9, 0.3 * Math.PI, 1.7 * Math.PI);
+  g.stroke();
+
+  g.fillStyle = BLUE;                                 // upper trapezoid, slanted along the top
+  g.beginPath();
+  g.moveTo(21, 8); g.lineTo(30, 5); g.lineTo(30, 14); g.lineTo(21, 14);
+  g.closePath();
+  g.fill();
+
+  g.fillStyle = RED;                                  // lower trapezoid, slanted along the bottom
+  g.beginPath();
+  g.moveTo(21, 18); g.lineTo(30, 18); g.lineTo(30, 27); g.lineTo(21, 24);
+  g.closePath();
+  g.fill();
+
+  let link = document.querySelector('link[rel~="icon"]');
+  if (!link) { link = document.createElement('link'); link.rel = 'icon'; document.head.appendChild(link); }
+  link.type = 'image/png';
+  link.href = ic.toDataURL('image/png');
+})();
 
 let last = performance.now();
 function frame(t) {

@@ -269,11 +269,18 @@ The first attempt from Claude worked well. I made a change to the timing
 to show TIME UP. Now, this works as I hoped.
 
 
+Version 02.17	11 minutes dev	2 minutes CPU	2 minutes test		8 hours
 
-TODO next time you send requests to Claude, send source code. A few
-	changes were made, for values and line breaks.
-TODO game needs an icon
-TODO add more level. Get to an impossible level, around 13 or so.
+To update Claude, I sent the latest version of the source code. It made a
+few suggested changes: out-of-date comments, some potential off constants.
+I asked Claude to make a browser icon. It made some suggestions. We did 
+what I really liked: the C64 logo. I was not aware: the IP of Commodore
+was recently purchase. They point out that they are OK with the graphics
+being used for nostalgic non-revenue games. This qualifies. I saved the
+content with in a local Commodore Icon folder, to keep record.
+
+
+
 TODO add the MIT license
 TODO update website, including this to main page, dropping the Santa Race
 TODO ideas for more configurable level settings. Degree to which the road
@@ -284,3 +291,5 @@ TODO maybe the turns should be a bit more responsive? It can be a bit too
 	difficult to steer away from other cars. There was an earlier
 	adjustment, depending on speed. This should be a bit fast in general,
 	maybe 10-20%.
+TODO add more level. Get to an impossible level, around 13 or so.
+

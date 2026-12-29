@@ -185,7 +185,7 @@
     }
     level = Math.min(1, level);
     if (!eng) eng = makeEngine();
-    var f = 50 * Math.pow(3, level);                        // 60 Hz idle up to 360 Hz at top speed
+    var f = 50 * Math.pow(3, level);                        // 50 Hz idle up to 150 Hz at top speed
     eng.o1.frequency.setTargetAtTime(f, t, 0.08);
     eng.o2.frequency.setTargetAtTime(f * 2.01, t, 0.08);    // slightly off an octave, for a little beating
     eng.lp.frequency.setTargetAtTime(400 + 2000 * level, t, 0.08);
