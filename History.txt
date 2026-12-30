@@ -280,8 +280,14 @@ being used for nostalgic non-revenue games. This qualifies. I saved the
 content with in a local Commodore Icon folder, to keep record.
 
 
+Version 02.18	4 minutes dev	0 minutes CPU	1 minute test		8 hours 5
 
-TODO add the MIT license
+Add the standard MIT License, as seen on many of my games.
+In theory, there is a way the MIT License and Pause button can overlap.
+I think I'll wait to see to fix, or maybe in the next version.
+
+
+
 TODO update website, including this to main page, dropping the Santa Race
 TODO ideas for more configurable level settings. Degree to which the road
 	turns. Duration before the first turn (this is currently hard-coded)
@@ -292,4 +298,8 @@ TODO maybe the turns should be a bit more responsive? It can be a bit too
 	adjustment, depending on speed. This should be a bit fast in general,
 	maybe 10-20%.
 TODO add more level. Get to an impossible level, around 13 or so.
+TODO You can adjust the screen size to have the MIT License and Pause buttons
+	overlap. Fix this. Per Claude: the simple fix is to move the
+	license text up a little, and I can give you that number.
+
 

@@ -10,12 +10,16 @@ body{display:flex;align-items:center;justify-content:center}
 canvas{display:block;background:#000;image-rendering:pixelated;image-rendering:crisp-edges}
 #mute,#pause{position:fixed;font-size:22px;line-height:1;cursor:pointer;user-select:none;opacity:.6}
 #mute:hover,#pause:hover{opacity:1}
+#license{position:fixed;bottom:5px;right:10px;font:12px monospace;color:#6c6c6c}
+#license a{color:inherit;text-decoration:none}
+#license a:hover{color:#9ad284;text-decoration:underline}
 </style>
 </head>
 <body>
 <canvas id="c" width="320" height="200"></canvas>
 <span id="mute" title="Mute (M)">🔊</span>
 <span id="pause" title="Pause (P)">⏸️</span>
+<div id="license"><a href="../../LICENSE.txt" target="_blank" rel="noopener" tabindex="-1" onclick="this.blur()">MIT License</a></div>
 <script src="neon-music.js"></script>
 <script src="neon-sfx.js"></script>
 <script>
